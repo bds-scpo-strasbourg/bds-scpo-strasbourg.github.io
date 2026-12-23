@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Résultats sportifs — Strossteam</title>
+    <!-- Intégration de Tailwind CSS pour le style -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="icon" type="image/png" href="logo-bds.png">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            /* Fond très légèrement bleuté pour faire ressortir le blanc */
+            background-color: #f0f4f8; 
+        }
+        
+        /* Animation pour rendre l'en-tête dynamique */
+        @keyframes gradient-x {
+            0%, 100% {
+                background-size: 200% 200%;
+                background-position: left center;
+            }
+            50% {
+                background-size: 200% 200%;
+                background-position: right center;
+            }
+        }
+        .animate-gradient-x {
+            animation: gradient-x 5s ease infinite;
+        }
+
+        /* Ombre douce pour le conteneur du calendrier */
+        .calendar-shadow {
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
+        }
+    </style>
+</head>
+<body class="flex flex-col min-h-screen">
+
+    <!-- En-tête Dynamique -->
+    <header class="bg-gradient-to-r from-blue-900 via-blue-700 to-blue-900 animate-gradient-x text-white shadow-lg relative overflow-hidden">
+        <!-- Motif de fond discret -->
+        <div class="absolute inset-0 opacity-10" style="background-image: radial-gradient(white 1px, transparent 1px); background-size: 20px 20px;"></div>
+        
+        <div class="container mx-auto px-4 py-8 relative z-10 flex flex-col items-center justify-center">
+            <!-- Logo du BDS -->
+            <a href="index.html"><img src="logo-bds.png" alt="Accueil - Logo du BDS Strossteam - Sciences Po Strasbourg" class="w-24 md:w-32 h-auto mb-4 drop-shadow-[0_10px_20px_rgba(0,0,0,0.35)]"></a>
+            <h1 class="text-3xl md:text-5xl font-extrabold text-center tracking-tight uppercase">
+                Résultats sportifs
+            </h1>
+            <h2 class="text-xl md:text-2xl mt-2 font-semibold text-blue-200 tracking-widest text-center">
+                Strossteam · Sciences Po Strasbourg
+            </h2>
+        </div>
+    </header>
+
+    <!-- Contenu Principal -->
+    <main class="flex-grow w-full max-w-6xl mx-auto px-4 py-8">
+        <a href="index.html" class="inline-block text-blue-800 font-semibold hover:underline mb-6">← Retour à l'accueil</a>
+
+        <!-- Filtres -->
+        <div class="bg-white rounded-2xl calendar-shadow border border-gray-200 p-4 md:p-5 mb-8 space-y-4">
+            <div>
+                <p id="lblSport" class="text-sm font-bold text-gray-600 mb-2">Sport</p>
+                <div id="filtreSport" role="group" aria-labelledby="lblSport" class="flex flex-wrap gap-2"></div>
+            </div>
+            <div>
+                <p id="lblGenre" class="text-sm font-bold text-gray-600 mb-2">Équipe</p>
+                <div id="filtreGenre" role="group" aria-labelledby="lblGenre" class="flex flex-wrap gap-2"></div>
+            </div>
+        </div>
+
+        <div id="resultats" aria-live="polite"></div>
+        <p id="source" class="text-sm text-gray-600 text-center mt-10"></p>
+    </main>
+
+    <!-- Pied de page stylé -->
+    <footer class="bg-blue-900 text-white pt-10 pb-6 border-t-4 border-blue-700">
+        <div class="container mx-auto px-4 flex flex-col md:flex-row justify-between items-center">
+            <div class="mb-4 md:mb-0 text-center md:text-left">
+                <h4 class="text-lg font-bold">BDS Sciences Po Strasbourg</h4>
+            </div>
+            
+            <div class="flex flex-wrap justify-center gap-6">
+                <!-- Liens réseaux sociaux -->
+                <a href="https://www.instagram.com/strossteam_bds/" target="_blank" rel="noopener" class="flex items-center gap-2 text-white hover:text-blue-300 transition-colors">
+                    <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                        <path fill-rule="evenodd" d="M12.315 2c2.43 0 2.784.013 3.808.06 1.064.049 1.791.218 2.427.465a4.902 4.902 0 011.772 1.153 4.902 4.902 0 011.153 1.772c.247.636.416 1.363.465 2.427.048 1.067.06 1.407.06 4.123v.08c0 2.643-.012 2.987-.06 4.043-.049 1.064-.218 1.791-.465 2.427a4.902 4.902 0 01-1.153 1.772 4.902 4.902 0 01-1.772 1.153c-.636.247-1.363.416-2.427.465-1.067.048-1.407.06-4.123.06h-.08c-2.643 0-2.987-.012-4.043-.06-1.064-.049-1.791-.218-2.427-.465a4.902 4.902 0 01-1.772-1.153 4.902 4.902 0 01-1.153-1.772c-.247-.636-.416-1.363-.465-2.427-.047-1.024-.06-1.379-.06-3.808v-.63c0-2.43.013-2.784.06-3.808.049-1.064.218-1.791.465-2.427a4.902 4.902 0 011.153-1.772A4.902 4.902 0 015.45 2.525c.636-.247 1.363-.416 2.427-.465C8.901 2.013 9.256 2 11.685 2h.63zm-.081 1.802h-.468c-2.456 0-2.784.011-3.807.058-.975.045-1.504.207-1.857.344-.467.182-.8.398-1.15.748-.35.35-.566.683-.748 1.15-.137.353-.3.882-.344 1.857-.047 1.023-.058 1.351-.058 3.807v.468c0 2.456.011 2.784.058 3.807.045.975.207 1.504.344 1.857.182.466.399.8.748 1.15.35.35.683.566 1.15.748.353.137.882.3 1.857.344 1.054.048 1.37.058 4.041.058h.08c2.597 0 2.917-.01 3.96-.058.976-.045 1.505-.207 1.858-.344.466-.182.8-.398 1.15-.748.35-.35.566-.683.748-1.15.137-.353.3-.882.344-1.857.048-1.055.058-1.37.058-4.041v-.08c0-2.597-.01-2.917-.058-3.96-.045-.976-.207-1.505-.344-1.858a3.097 3.097 0 00-.748-1.15 3.098 3.098 0 00-1.15-.748c-.353-.137-.882-.3-1.857-.344-1.023-.047-1.351-.058-3.807-.058zM12 6.865a5.135 5.135 0 110 10.27 5.135 5.135 0 010-10.27zm0 1.802a3.333 3.333 0 100 6.666 3.333 3.333 0 000-6.666zm5.338-3.205a1.2 1.2 0 110 2.4 1.2 1.2 0 010-2.4z" clip-rule="evenodd"></path>
+                    </svg>
+                    <span class="text-sm font-semibold">Instagram</span>
+                </a>
+                <a href="https://linktr.ee/strossteam_bds" target="_blank" rel="noopener" class="flex items-center gap-2 text-white hover:text-blue-300 transition-colors">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"></path>
+                    </svg>
+                    <span class="text-sm font-semibold">Linktree</span>
+                </a>
+            </div>
+        </div>
+        <div class="container mx-auto px-4 mt-6 pt-6 border-t border-blue-800 text-center text-sm text-blue-400">
+            &copy; 2026 BUREAU DES SPORTS DE L'INSTITUT D'ETUDES POLITIQUES DE STRASBOURG
+        </div>
+    </footer>
+
+    <!-- Les résultats se modifient dans donnees-resultats.js, pas ici -->
+    <script src="donnees-resultats.js"></script>
+    <script>
+    (function () {
+        const NOUS = "Sciences Po";
+        const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+        const uniq = l => [...new Set(l)];
+        const SPORTS = uniq(EQUIPES.map(e => e.sport)), GENRES = ["Féminin", "Masculin"];
+        const url = new URLSearchParams(location.search);
+        const etat = {
+            sport: SPORTS.includes(url.get("sport")) ? url.get("sport") : "",
+            genre: GENRES.includes(url.get("genre")) ? url.get("genre") : ""
+        };
+
+        // ---------- Calculs ----------
+        const jour = d => new Date(d.replace(" ", "T"));
+        const place = e => e.classement.findIndex(l => l.equipe === NOUS) + 1;
+        const ordinal = (n, genre) => n === 1 ? (genre === "Féminin" ? "1re" : "1er") : n + "e";
+        const tri = e => [...e.matchs].sort((a, b) => jour(a.date) - jour(b.date));
+        // Un match est "à venir" tant que sa date n'est pas passée et qu'il n'a ni score ni statut
+        const aVenir = m => !m.score && !m.statut && jour(m.date) > new Date();
+        function issue(m) {
+            const s = /^\s*(\d+)\s*-\s*(\d+)\s*$/.exec(m.score || "");
+            if (!s) return "";
+            const ecart = (s[1] - s[2]) * (m.domicile === NOUS ? 1 : -1);
+            return ecart > 0 ? "V" : ecart < 0 ? "D" : "N";
+        }
+        // Score lu de notre côté : le nôtre en premier
+        const scoreNous = m => m.domicile === NOUS ? m.score : m.score.split("-").map(x => x.trim()).reverse().join("-");
+        const ISSUES = {
+            V: ["Victoire", "bg-green-100 text-green-800"],
+            N: ["Nul", "bg-gray-200 text-gray-800"],
+            D: ["Défaite", "bg-red-100 text-red-800"]
+        };
+        const fmtJour = d => jour(d).toLocaleDateString("fr-FR", { weekday: "short", day: "numeric", month: "short" });
+        const fmtHeure = d => jour(d).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" }).replace(":", "h");
+
+        // ---------- Filtres ----------
+        const bouton = (cle, val, label) => {
+            const on = etat[cle] === val;
+            return `<button type="button" data-cle="${cle}" data-val="${esc(val)}" aria-pressed="${on}" class="px-4 py-2 rounded-full border-2 border-blue-800 font-semibold text-sm transition-colors ${on ? "bg-blue-800 text-white" : "bg-white text-blue-800 hover:bg-blue-50"}">${esc(label)}</button>`;
+        };
+
+        // ---------- Vue d'ensemble ----------
+        function carte(e) {
+            const l = e.classement.find(x => x.equipe === NOUS) || {};
+            const joues = tri(e).filter(issue), dernier = joues[joues.length - 1];
+            const prochain = tri(e).find(aVenir);
+            const adv = m => m.domicile === NOUS ? m.exterieur : m.domicile;
+            return `
+            <button type="button" data-sport="${esc(e.sport)}" data-genre="${esc(e.genre)}" class="text-left bg-white rounded-2xl p-5 calendar-shadow border border-gray-200 hover:-translate-y-1 hover:border-blue-800 transition flex flex-col gap-4">
+                <span class="flex items-center gap-3 w-full">
+                    <img src="${esc(e.logo)}" alt="" class="w-12 h-12 shrink-0 rounded-full object-cover shadow-md">
+                    <span class="min-w-0 flex-grow">
+                        <span class="block font-extrabold text-blue-900 uppercase">${esc(e.nom)}</span>
+                        <span class="block text-sm text-gray-600">${esc(e.genre)}</span>
+                    </span>
+                    <span class="text-right shrink-0">
+                        <span class="block text-2xl font-extrabold text-blue-800">${ordinal(place(e), e.genre)}</span>
+                        <span class="block text-xs text-gray-600">sur ${e.classement.length}</span>
+                    </span>
+                </span>
+                <span class="block text-sm text-gray-700 space-y-1 w-full">
+                    <span class="block">${l.v} V · ${l.n} N · ${l.d} D</span>
+                    ${dernier ? `<span class="block">Dernier match : <strong>${esc(scoreNous(dernier))}</strong> contre ${esc(adv(dernier))} (${ISSUES[issue(dernier)][0].toLowerCase()})</span>` : ""}
+                    ${prochain ? `<span class="block">Prochain : ${fmtJour(prochain.date)} contre ${esc(adv(prochain))}</span>` : ""}
+                </span>
+                <span class="text-blue-800 text-sm font-semibold mt-auto">Classement et matchs →</span>
+            </button>`;
+        }
+
+        // ---------- Détail d'une équipe : classement, puis matchs ----------
+        function ligneMatch(m) {
+            const i = issue(m);
+            const [txt, cls] = i ? ISSUES[i]
+                : m.statut ? [m.statut, "bg-amber-100 text-amber-900"]
+                : aVenir(m) ? [fmtHeure(m.date), "bg-blue-50 text-blue-800"]
+                : ["Score attendu", "bg-gray-100 text-gray-700"];
+            const eq = n => `<span class="${n === NOUS ? "font-extrabold text-blue-800" : "text-gray-900"}">${esc(n)}</span>`;
+            return `
+            <li class="py-3 flex items-center justify-between gap-3">
+                <div class="min-w-0">
+                    <p>${eq(m.domicile)} <strong class="mx-1 whitespace-nowrap">${m.score ? esc(m.score.replace("-", " - ")) : "–"}</strong> ${eq(m.exterieur)}</p>
+                    <p class="text-sm text-gray-600">${fmtJour(m.date)}${m.lieu ? " · " + esc(m.lieu) : ""}</p>
+                </div>
+                <span class="shrink-0 text-xs font-bold px-2.5 py-1 rounded-full ${cls}">${esc(txt)}</span>
+            </li>`;
+        }
+        function detail(e) {
+            const th = (court, long, cls = "") => `<th scope="col" class="px-2 py-2 text-right font-semibold ${cls}"><abbr title="${long}" class="no-underline">${court}</abbr></th>`;
+            const td = (v, cls = "") => `<td class="px-2 py-2.5 text-right tabular-nums ${cls}">${v}</td>`;
+            const passes = tri(e).filter(m => !aVenir(m)).reverse(), futurs = tri(e).filter(aVenir);
+            const liste = (titre, l) => l.length ? `
+                <h4 class="font-bold text-gray-900 mt-5 mb-1">${titre}</h4>
+                <ul class="divide-y divide-gray-200">${l.map(ligneMatch).join("")}</ul>` : "";
+            return `
+            <section class="bg-white rounded-2xl calendar-shadow border border-gray-200 p-4 md:p-6 mb-8">
+                <div class="flex items-center gap-4 mb-5">
+                    <img src="${esc(e.logo)}" alt="" class="w-14 h-14 shrink-0 rounded-full object-cover shadow-md">
+                    <div>
+                        <h2 class="text-xl md:text-2xl font-extrabold text-blue-900 uppercase">${esc(e.nom)} ${esc(e.genre)}</h2>
+                        <p class="text-sm text-gray-600">${esc(e.competition)}</p>
+                    </div>
+                </div>
+                <div class="grid gap-8 lg:grid-cols-2">
+                    <div>
+                        <h3 class="text-lg font-extrabold text-blue-800 mb-2">Classement</h3>
+                        <table class="w-full text-sm">
+                            <thead class="text-gray-600 border-b-2 border-gray-200"><tr>
+                                <th scope="col" class="px-2 py-2 text-left font-semibold">Équipe</th>
+                                ${th("Pts", "Points")}${th("J", "Matchs joués")}${th("V", "Victoires")}${th("N", "Nuls")}${th("D", "Défaites")}${th("+/-", "Différence", "hidden sm:table-cell")}
+                            </tr></thead>
+                            <tbody>${e.classement.map((l, i) => `
+                                <tr class="border-b border-gray-100 ${l.equipe === NOUS ? "bg-blue-50 font-bold text-blue-900" : ""}">
+                                    <th scope="row" class="px-2 py-2.5 text-left ${l.equipe === NOUS ? "font-extrabold" : "font-normal"}"><span class="inline-block w-6 text-gray-600">${i + 1}</span>${esc(l.equipe)}</th>
+                                    ${td(l.pts, "font-bold")}${td(l.j)}${td(l.v)}${td(l.n)}${td(l.d)}${td((l.diff > 0 ? "+" : "") + l.diff, "hidden sm:table-cell")}
+                                </tr>`).join("")}</tbody>
+                        </table>
+                        <a href="${esc(e.officiel)}" target="_blank" rel="noopener" class="inline-block text-sm text-blue-800 font-semibold hover:underline mt-3">Classement officiel sur MySportU →</a>
+                    </div>
+                    <div>
+                        <h3 class="text-lg font-extrabold text-blue-800">Matchs</h3>
+                        ${liste("Résultats", passes)}${liste("À venir", futurs)}
+                    </div>
+                </div>
+            </section>`;
+        }
+
+        // ---------- Affichage ----------
+        function afficher() {
+            document.getElementById("filtreSport").innerHTML = bouton("sport", "", "Tous") + SPORTS.map(s => bouton("sport", s, s)).join("");
+            document.getElementById("filtreGenre").innerHTML = bouton("genre", "", "Toutes") + GENRES.map(g => bouton("genre", g, g === "Féminin" ? "Féminines" : "Masculines")).join("");
+            const l = EQUIPES.filter(e => (!etat.sport || e.sport === etat.sport) && (!etat.genre || e.genre === etat.genre));
+            document.getElementById("resultats").innerHTML =
+                !l.length ? `<div class="bg-white border-2 border-dashed border-blue-200 rounded-2xl p-8 text-center text-gray-600">Pas d'équipe engagée dans cette catégorie pour le moment.</div>`
+                : etat.sport ? l.map(detail).join("")
+                : `<div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">${l.map(carte).join("")}</div>`;
+        }
+        function choisir(maj) {
+            Object.assign(etat, maj);
+            const p = new URLSearchParams(Object.entries(etat).filter(([, v]) => v));
+            history.replaceState(null, "", location.pathname + (p.size ? "?" + p : ""));
+            afficher();
+        }
+        document.querySelector("main").addEventListener("click", ev => {
+            const f = ev.target.closest("[data-cle]"), c = ev.target.closest("[data-sport]");
+            if (f) {
+                const { cle, val } = f.dataset;
+                choisir({ [cle]: val });
+                document.querySelector(`[data-cle="${cle}"][data-val="${val}"]`).focus();
+            } else if (c) {
+                choisir({ sport: c.dataset.sport, genre: c.dataset.genre });
+                window.scrollTo({ top: document.querySelector("main").offsetTop, behavior: "smooth" });
+            }
+        });
+        document.getElementById("source").textContent = "Source : MySportU (FFSU). Mis à jour le "
+            + new Date(MISE_A_JOUR + "T12:00").toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" }) + ".";
+        afficher();
+    })();
+    </script>
+
+</body>
+</html>
