@@ -107,7 +107,7 @@
     <script src="donnees-resultats.js"></script>
     <script>
     (function () {
-        const NOUS = "Sciences Po";
+        const NOUS = "Sciences Po Strasbourg";
         const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
         const uniq = l => [...new Set(l)];
         const SPORTS = uniq(EQUIPES.map(e => e.sport)), GENRES = ["Féminin", "Masculin"];
@@ -217,7 +217,7 @@
                             </tr></thead>
                             <tbody>${e.classement.map((l, i) => `
                                 <tr class="border-b border-gray-100 ${l.equipe === NOUS ? "bg-blue-50 font-bold text-blue-900" : ""}">
-                                    <th scope="row" class="px-2 py-2.5 text-left ${l.equipe === NOUS ? "font-extrabold" : "font-normal"}"><span class="inline-block w-6 text-gray-600">${i + 1}</span>${esc(l.equipe)}</th>
+                                    <th scope="row" class="px-2 py-2.5 text-left ${l.equipe === NOUS ? "font-extrabold" : "font-normal"}"><span class="flex"><span class="w-6 shrink-0 text-gray-600">${i + 1}</span><span>${esc(l.equipe)}</span></span></th>
                                     ${td(l.pts, "font-bold")}${td(l.j)}${td(l.v)}${td(l.n)}${td(l.d)}${td((l.diff > 0 ? "+" : "") + l.diff, "hidden sm:table-cell")}
                                 </tr>`).join("")}</tbody>
                         </table>
